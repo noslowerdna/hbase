@@ -261,6 +261,29 @@ public class TestScanner {
   }
 
   @Test
+  public void testInitialLazySeekForFilteredNonGetScanWhenInitialSeekDisabled()
+    throws Exception {
+    String previous = TEST_UTIL.getConfiguration()
+      .get(StoreScanner.STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE);
+    try {
+      TEST_UTIL.getConfiguration()
+        .setBoolean(StoreScanner.STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE, false);
+      Scan scan = new Scan().withStartRow(LAZY_SEEK_ROW);
+      scan.addColumn(LAZY_SEEK_FAMILY, LAZY_SEEK_QUALIFIER);
+      scan.setFilter(new PrefixFilter(LAZY_SEEK_ROW));
+      assertInitialLazySeek(scan, true, true);
+    } finally {
+      if (previous == null) {
+        TEST_UTIL.getConfiguration()
+          .unset(StoreScanner.STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE);
+      } else {
+        TEST_UTIL.getConfiguration()
+          .set(StoreScanner.STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE, previous);
+      }
+    }
+  }
+
+  @Test
   public void testInitialLazySeekForAllColumnScan() throws Exception {
     assertInitialLazySeek(new Scan().withStartRow(LAZY_SEEK_ROW), true, false);
   }

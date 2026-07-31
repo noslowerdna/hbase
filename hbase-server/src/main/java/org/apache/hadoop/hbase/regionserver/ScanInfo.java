@@ -45,6 +45,7 @@ public class ScanInfo {
   private boolean usePread;
   private long cellsPerTimeoutCheck;
   private boolean parallelSeekEnabled;
+  private final boolean filteredScanInitialSeekEnabled;
   private final long preadMaxBytes;
   private final boolean newVersionBehavior;
 
@@ -92,13 +93,14 @@ public class ScanInfo {
       conf.getLong(HConstants.TABLE_MAX_ROWSIZE_KEY, HConstants.TABLE_MAX_ROWSIZE_DEFAULT),
       conf.getBoolean("hbase.storescanner.use.pread", false), getCellsPerTimeoutCheck(conf),
       conf.getBoolean(StoreScanner.STORESCANNER_PARALLEL_SEEK_ENABLE, false),
+      conf.getBoolean(StoreScanner.STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE, true),
       conf.getLong(StoreScanner.STORESCANNER_PREAD_MAX_BYTES, 4 * blockSize), newVersionBehavior);
   }
 
   private ScanInfo(byte[] family, int minVersions, int maxVersions, long ttl,
     KeepDeletedCells keepDeletedCells, long timeToPurgeDeletes, CellComparator comparator,
     long tableMaxRowSize, boolean usePread, long cellsPerTimeoutCheck, boolean parallelSeekEnabled,
-    long preadMaxBytes, boolean newVersionBehavior) {
+    boolean filteredScanInitialSeekEnabled, long preadMaxBytes, boolean newVersionBehavior) {
     this.family = family;
     this.minVersions = minVersions;
     this.maxVersions = maxVersions;
@@ -110,6 +112,7 @@ public class ScanInfo {
     this.usePread = usePread;
     this.cellsPerTimeoutCheck = cellsPerTimeoutCheck;
     this.parallelSeekEnabled = parallelSeekEnabled;
+    this.filteredScanInitialSeekEnabled = filteredScanInitialSeekEnabled;
     this.preadMaxBytes = preadMaxBytes;
     this.newVersionBehavior = newVersionBehavior;
   }
@@ -128,6 +131,10 @@ public class ScanInfo {
 
   boolean isParallelSeekEnabled() {
     return this.parallelSeekEnabled;
+  }
+
+  boolean isFilteredScanInitialSeekEnabled() {
+    return filteredScanInitialSeekEnabled;
   }
 
   public byte[] getFamily() {
@@ -181,7 +188,7 @@ public class ScanInfo {
     long timeToPurgeDeletes) {
     return new ScanInfo(family, minVersions, maxVersions, ttl, keepDeletedCells, timeToPurgeDeletes,
       comparator, tableMaxRowSize, usePread, cellsPerTimeoutCheck, parallelSeekEnabled,
-      preadMaxBytes, newVersionBehavior);
+      filteredScanInitialSeekEnabled, preadMaxBytes, newVersionBehavior);
   }
 
   @Override
@@ -191,7 +198,9 @@ public class ScanInfo {
       .append("keepDeletedCells", keepDeletedCells).append("timeToPurgeDeletes", timeToPurgeDeletes)
       .append("tableMaxRowSize", tableMaxRowSize).append("usePread", usePread)
       .append("cellsPerTimeoutCheck", cellsPerTimeoutCheck)
-      .append("parallelSeekEnabled", parallelSeekEnabled).append("preadMaxBytes", preadMaxBytes)
-      .append("newVersionBehavior", newVersionBehavior).toString();
+      .append("parallelSeekEnabled", parallelSeekEnabled)
+      .append("filteredScanInitialSeekEnabled", filteredScanInitialSeekEnabled)
+      .append("preadMaxBytes", preadMaxBytes).append("newVersionBehavior", newVersionBehavior)
+      .toString();
   }
 }

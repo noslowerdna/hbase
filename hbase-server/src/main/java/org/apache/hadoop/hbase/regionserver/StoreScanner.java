@@ -129,6 +129,8 @@ public class StoreScanner extends NonReversedNonLazyKeyValueScanner
   static final boolean LAZY_SEEK_ENABLED_BY_DEFAULT = true;
   public static final String STORESCANNER_PARALLEL_SEEK_ENABLE =
     "hbase.storescanner.parallel.seek.enable";
+  public static final String STORESCANNER_FILTERED_INITIAL_SEEK_ENABLE =
+    "hbase.storescanner.filtered.initial.seek.enable";
 
   /** Used during unit testing to ensure that lazy seek does save seek ops */
   private static boolean lazySeekEnabledGlobally = LAZY_SEEK_ENABLED_BY_DEFAULT;
@@ -281,8 +283,8 @@ public class StoreScanner extends NonReversedNonLazyKeyValueScanner
 
       // Filters must only see real Cells. A lazy seek can expose a synthetic Cell
       // for the scan start row, so disable it for non-Get filters.
-      boolean useLazySeek =
-        explicitColumnQuery && lazySeekEnabledGlobally && !(scan.hasFilter() && !scan.isGetScan());
+      boolean useLazySeek = explicitColumnQuery && lazySeekEnabledGlobally
+        && (!scan.hasFilter() || scan.isGetScan() || !scanInfo.isFilteredScanInitialSeekEnabled());
       seekScanners(scanners, matcher.getStartKey(), useLazySeek, parallelSeekEnabled);
 
       // set storeLimit

@@ -1011,6 +1011,14 @@ possible configurations would overwhelm and obscure the important.
       a feature which can reduce response latency under special conditions.</description>
   </property>
   <property>
+    <name>hbase.storescanner.filtered.initial.seek.enable</name>
+    <value>true</value>
+    <description>
+      Enables initial seeking for filtered, non-Get scans with explicit columns. This
+      prevents synthetic scan-start Cells from being exposed to filters. Disabling this setting
+      restores the legacy lazy-seek behavior and can expose synthetic Cells to filters.</description>
+  </property>
+  <property>
     <name>hbase.storescanner.parallel.seek.threads</name>
     <value>10</value>
     <description>
